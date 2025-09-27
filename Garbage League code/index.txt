@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garbage League Hall of Records</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Inter font for modern look */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        /* Custom color classes for the dark motif */
+        .bg-dark-primary { background-color: #0d0d0d; } /* Darker than #1a1a1a */
+        .text-accent-gold { color: #FFD700; }
+        .text-accent-green { color: #00FF00; } /* Neon Green */
+        .border-record-green { border-left-color: #00FF00; }
+        .border-record-red { border-left-color: #FF4500; } /* Orange-Red for loss/negative */
+        /* Podium Colors */
+        .text-silver { color: #c0c0c0; }
+        .text-bronze { color: #cd7f32; }
+
+        /* --- VISUAL IMPROVEMENTS --- */
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #000000;
+            /* Subtle dark grid background to add texture/depth */
+            background-image: radial-gradient(circle at 1px 1px, #1a1a1a 1px, transparent 0);
+            background-size: 15px 15px;
+        }
+
+        /* Enhanced Champion Banner Styling */
+        .champion-banner {
+            background: linear-gradient(90deg, #1b170c 0%, #0d0d0d 100%);
+            border: 1px solid #FFD70060; /* Subtle gold border */
+        }
+        
+        /* Custom scrollbar for better aesthetics */
+        .custom-scroll::-webkit-scrollbar { width: 8px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #0d0d0d; /* Darker background */ }
+        .custom-scroll::-webkit-scrollbar-thumb { background-color: #4b5563; border-radius: 20px; border: 2px solid #0d0d0d; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background-color: #6b7280; }
+
+        /* --- DYNAMIC HEADER STYLES --- */
+        .header-main {
+            /* py-4 by default */
+            transition: padding 0.3s ease-in-out, border-bottom 0.3s ease-in-out;
+        }
+
+        .title-glow {
+            text-shadow: 0 0 8px rgba(255, 215, 0, 0.5), 0 0 15px rgba(255, 215, 0, 0.2);
+            transition: font-size 0.3s ease-in-out;
+        }
+
+        .header-shrink-element {
+            transition: opacity 0.3s ease-in-out, margin 0.3s ease-in-out, height 0.3s ease-in-out, padding 0.3s ease-in-out;
+            overflow: hidden;
+            /* Ensures smooth height/margin transition */
+        }
+        .hidden-scroll {
+            opacity: 0 !important;
+            height: 0 !important;
+            margin-top: 0 !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            pointer-events: none;
+            /* Added margin/padding to override Tailwind defaults on these elements */
+        }
+    </style>
+</head>
+<body class="bg-black text-white min-h-screen">
+    <script>
+        // --- MASTER LEAGUE DATA (2014-2024) ---
+        // DATA UPDATED FOR ACCURACY AND INCLUDES ALL PLAYOFF METRICS (PSW & BYES)
+        const leagueData = {
+            owners: [
+                // PSW and BYES have been recalculated based on detailed Playoff Matchups data (2014-2024)
+                { name: "Dal", totalSeasons: 11, wlt: "75-62-0", games: 137, totalPF: 18955.66, avgPF: 1723.24, champs: 2, s2: 0, s3: 1, s4: 1, byes: 0, psw: 5, lastSeason: 2024 },
+                { name: "Serg", totalSeasons: 11, wlt: "88-49-0", games: 137, totalPF: 18094.44, avgPF: 1644.95, champs: 2, s2: 1, s3: 3, s4: 1, byes: 3, psw: 7, lastSeason: 2024 },
+                { name: "Gabe", totalSeasons: 11, wlt: "69-68-0", games: 137, totalPF: 19249.82, avgPF: 1749.98, champs: 2, s2: 2, s3: 0, s4: 1, byes: 2, psw: 9, lastSeason: 2024 }, // UPDATED: psw: 9, byes: 2
+                { name: "Dylan", totalSeasons: 11, wlt: "71-66-0", games: 137, totalPF: 18482.19, avgPF: 1680.20, champs: 0, s2: 0, s3: 2, s4: 0, byes: 0, psw: 0, lastSeason: 2024 }, // UPDATED: psw: 0
+                { name: "Erica", totalSeasons: 9, wlt: "61-62-0", games: 123, totalPF: 16944.34, avgPF: 1882.70, champs: 2, s2: 1, s3: 1, s4: 0, byes: 2, psw: 4, lastSeason: 2024 }, // UPDATED: byes: 2
+                { name: "Devon", totalSeasons: 8, wlt: "54-55-0", games: 109, totalPF: 15547.32, avgPF: 1943.42, champs: 1, s2: 1, s3: 1, s4: 1, byes: 2, psw: 5, lastSeason: 2024 }, // UPDATED: psw: 5
+                { name: "Fozzy", totalSeasons: 8, wlt: "61-48-0", games: 109, totalPF: 15446.52, avgPF: 1930.82, champs: 0, s2: 1, s3: 1, s4: 1, byes: 0, psw: 2, lastSeason: 2022 }, // UPDATED: psw: 2
+                { name: "Josh", totalSeasons: 5, wlt: "40-41-0", games: 81, totalPF: 10592.16, avgPF: 2118.43, champs: 0, s2: 1, s3: 0, s4: 0, byes: 1, psw: 1, lastSeason: 2023 },
+                { name: "Vu", totalSeasons: 6, wlt: "41-40-0", games: 81, totalPF: 11008.57, avgPF: 1834.76, champs: 0, s2: 1, s3: 0, s4: 0, byes: 0, psw: 2, lastSeason: 2023 },
+                { name: "Mike M", totalSeasons: 6, wlt: "39-42-0", games: 81, totalPF: 11359.30, avgPF: 1893.22, champs: 0, s2: 0, s3: 0, s4: 1, byes: 0, psw: 0, lastSeason: 2020 },
+                { name: "Jeff", totalSeasons: 6, wlt: "23-59-0", games: 82, totalPF: 10234.23, avgPF: 1705.71, champs: 0, s2: 0, s3: 0, s4: 0, byes: 0, psw: 0, lastSeason: 2019 },
+                { name: "Tony", totalSeasons: 5, wlt: "43-24-0", games: 67, totalPF: 9853.74, avgPF: 1970.75, champs: 1, s2: 0, s3: 1, s4: 2, byes: 1, psw: 5, lastSeason: 2022 }, // UPDATED: psw: 5, byes: 1
+                { name: "Mark", totalSeasons: 7, wlt: "44-51-0", games: 95, totalPF: 13308.33, avgPF: 1901.19, champs: 0, s2: 0, s3: 0, s4: 1, byes: 0, psw: 0, lastSeason: 2020 },
+                { name: "Dani", totalSeasons: 3, wlt: "23-18-0", games: 41, totalPF: 5636.08, avgPF: 1878.70, champs: 0, s2: 1, s3: 0, s4: 0, byes: 1, psw: 2, lastSeason: 2024 }, // UPDATED: psw: 2
+                { name: "Tom", totalSeasons: 3, wlt: "24-18-0", games: 42, totalPF: 6126.59, avgPF: 2042.20, champs: 1, s2: 0, s3: 1, s4: 0, byes: 2, psw: 2, lastSeason: 2024 },
+                { name: "Tyler", totalSeasons: 3, wlt: "18-29-0", games: 47, totalPF: 5197.63, avgPF: 1732.54, champs: 0, s2: 0, s3: 0, s4: 0, byes: 0, psw: 0, lastSeason: 2024 },
+                { name: "Derek", totalSeasons: 3, wlt: "18-24-0", games: 42, totalPF: 5438.56, avgPF: 1812.85, champs: 0, s2: 0, s3: 0, s4: 0, byes: 0, psw: 0, lastSeason: 2024 },
+                { name: "Grace", totalSeasons: 1, wlt: "10-4-0", games: 14, totalPF: 2057.55, avgPF: 2057.55, champs: 0, s2: 1, s3: 0, s4: 0, byes: 1, psw: 1, lastSeason: 2024 },
+                { name: "Richard", totalSeasons: 3, wlt: "23-17-0", games: 40, totalPF: 5803.94, avgPF: 1934.65, champs: 0, s2: 0, s3: 0, s4: 1, byes: 1, psw: 0, lastSeason: 2019 },
+                { name: "Ryan B", totalSeasons: 2, wlt: "19-9-0", games: 28, totalPF: 4336.19, avgPF: 2168.10, champs: 0, s2: 1, s3: 0, s4: 0, byes: 0, psw: 1, lastSeason: 2015 },
+                { name: "Kevin", totalSeasons: 1, wlt: "3-10-0", games: 13, totalPF: 1643.63, avgPF: 1643.63, champs: 0, s2: 0, s3: 0, s4: 0, byes: 0, psw: 0, lastSeason: 2020 },
+                { name: "Harris F", totalSeasons: 1, wlt: "2-12-0", games: 14, totalPF: 1397.00, avgPF: 1397.00, champs: 0, s2: 0, s3: 0, s4: 0, byes: 0, psw: 0, lastSeason: 2017 },
+                { name: "Javi", totalSeasons: 2, wlt: "5-23-0", games: 28, totalPF: 3372.61, avgPF: 1686.31, champs: 0, s2: 0, s3: 0, s4: 0, byes: 0, psw: 0, lastSeason: 2016 },
+                { name: "Seth", totalSeasons: 1, wlt: "6-8-0", games: 14, totalPF: 1980.14, avgPF: 1980.14, champs: 0, s2: 0, s3: 0, s4: 0, byes: 0, psw: 0, lastSeason: 2016 },
+                { name: "Sean", totalSeasons: 1, wlt: "5-9-0", games: 14, totalPF: 2033.49, avgPF: 2033.49, champs: 0, s2: 0, s3: 0, s4: 0, byes: 0, psw: 0, lastSeason: 2015 },
+                { name: "Zeus", totalSeasons: 1, wlt: "2-12-0", games: 14, totalPF: 1345.97, avgPF: 1345.97, champs: 0, s2: 0, s3: 0, s4: 0, byes: 0, psw: 0, lastSeason: 2015 },
+                { name: "Kyle", totalSeasons: 1, wlt: "3-11-0", games: 14, totalPF: 1554.96, avgPF: 1554.96, champs: 0, s2: 0, s3: 0, s4: 0, byes: 0, psw: 0, lastSeason: 2014 },
+            ],
+            
+            champions: [
+                { year: 2024, owner: "Dal", team: "Enter the Stallion", record: "6-8-0", score: "2038.13 PF" },
+                { year: 2023, owner: "Gabe", team: "Seduced In Mediocre Players", record: "9-5-0", score: "2095.36 PF" },
+                { year: 2022, owner: "Tom", team: "Trash Juice #1 Gime That Crown", record: "10-4-0", score: "2056.99 PF" },
+                { year: 2021, owner: "Tony", team: "Korkland Coupons", record: "9-5-0", score: "1941.30 PF" },
+                { year: 2020, owner: "Gabe", team: "Rebuilding Season", record: "7-6-0", score: "1835.87 PF" },
+                { year: 2019, owner: "Dal", team: "The Chosen One Lives", record: "8-5-0", score: "1770.22 PF" },
+                { year: 2018, owner: "Erica", team: "Garbage Woman", record: "9-4-0", score: "1935.50 PF" },
+                { year: 2017, owner: "Erica", team: "Garbage Woman", record: "11-3-0", score: "1888.27 PF" },
+                { year: 2016, owner: "Devon", team: "Boi Bye Week", record: "9-5-0", score: "2281.01 PF" },
+                { year: 2015, owner: "Serg", team: "Epic Bail", record: "10-4-0", score: "2133.24 PF" },
+                { year: 2014, owner: "Serg", team: "Dont Want Your Life", record: "10-4-0", score: "2374.11 PF" },
+            ],
+            
+            seasonStandings: {
+                2024: [
+                    { rank: 1, team: "Enter the Stallion", owner: "Dal", wlt: "6-8-0", pf: 2038.13, pa: 1990.94 },
+                    { rank: 2, team: "I Love Wine", owner: "Grace", wlt: "10-4-0", pf: 2057.55, pa: 1844.98 },
+                    { rank: 3, team: "Death Process", owner: "Serg", wlt: "11-3-0", pf: 2092.87, pa: 1855.33 },
+                    { rank: 4, team: "#JUSTICEFORDARNELL", owner: "Devon", wlt: "7-7-0", pf: 2070.75, pa: 1984.01 },
+                    { rank: 5, team: "Garbage Woman", owner: "Erica", wlt: "9-5-0", pf: 2105.17, pa: 1900.49 },
+                    { rank: 6, team: "Experience Bij", owner: "Dylan", wlt: "9-5-0", pf: 1984.67, pa: 1759.08 },
+                    { rank: 7, team: "Don't fuckin look at me", owner: "Gabe", wlt: "6-8-0", pf: 2014.25, pa: 2138.92 },
+                    { rank: 8, team: "xCEEDEEZXLzXAKAXLMxDOGWATERx", owner: "Tom", wlt: "6-8-0", pf: 1912.64, pa: 2000.34 },
+                    { rank: 9, team: "#1 Fan", owner: "Dani", wlt: "7-7-0", pf: 1909.07, pa: 1905.63 },
+                    { rank: 10, team: "Mr. Unliiimiiited", owner: "Tyler", wlt: "7-7-0", pf: 1955.93, pa: 1909.15 },
+                    { rank: 11, team: "Seeing Ghosts", owner: "Josh", wlt: "4-10-0", pf: 1878.40, pa: 2119.45 },
+                    { rank: 12, team: "The Standard is the Standard", owner: "Derek", wlt: "5-9-0", pf: 1666.55, pa: 1931.47 },
+                ],
+                2023: [
+                    { rank: 1, team: "Seduced In Mediocre Players", owner: "Gabe", wlt: "9-5-0", pf: 2095.36, pa: 1935.09 },
+                    { rank: 2, team: "Death Process", owner: "Serg", wlt: "11-3-0", pf: 2035.44, pa: 1773.38 },
+                    { rank: 3, team: "Back to Having Nothing", owner: "Tom", wlt: "9-5-0", pf: 2321.83, pa: 1922.38 },
+                    { rank: 4, team: "D.K. December", owner: "Devon", wlt: "9-5-0", pf: 1968.44, pa: 1980.37 },
+                    { rank: 5, team: "Garbage Woman", owner: "Erica", wlt: "7-7-0", pf: 2029.01, pa: 2016.60 },
+                    { rank: 6, team: "Enter the Stallion", owner: "Dal", wlt: "9-5-0", pf: 2046.38, pa: 1986.34 },
+                    { rank: 7, team: "ALLMYFELLAS.mp3", owner: "Josh", wlt: "5-9-0", pf: 1798.30, pa: 1850.78 },
+                    { rank: 8, team: "I'm baaaaack... not", owner: "Tyler", wlt: "4-10-0", pf: 1726.51, pa: 1965.96 },
+                    { rank: 9, team: "The Standard is the Standard", owner: "Derek", wlt: "7-7-0", pf: 1865.66, pa: 1985.25 },
+                    { rank: 10, team: "Heavy Metal Hamsters", owner: "Dani", wlt: "6-8-0", pf: 1800.12, pa: 1907.14 },
+                    { rank: 11, team: "River's Bolo Tie", owner: "Dylan", wlt: "4-10-0", pf: 1878.40, pa: 1974.37 },
+                    { rank: 12, team: "🍑🍑🍑", owner: "Vu", wlt: "4-10-0", pf: 1723.34, pa: 1991.13 },
+                ],
+                2022: [
+                    { rank: 1, team: "Trash Juice #1 Gime That Crown", owner: "Tom", wlt: "10-4-0", pf: 2056.99, pa: 1811.81 },
+                    { rank: 2, team: "J. Waddle Dee", owner: "Dani", wlt: "12-2-0", pf: 2099.72, pa: 1658.37 },
+                    { rank: 3, team: "Death Process", owner: "Serg", wlt: "9-5-0", pf: 1929.92, pa: 1912.77 },
+                    { rank: 4, team: "Korkland Coupons", owner: "Tony", wlt: "9-5-0", pf: 2007.96, pa: 1874.24 },
+                    { rank: 5, team: "Seduced In Mediocre Players", owner: "Gabe", wlt: "8-6-0", pf: 1924.38, pa: 1866.54 },
+                    { rank: 6, team: "A Knight and his Stallion", owner: "Dal", wlt: "7-7-0", pf: 1914.35, pa: 1939.72 },
+                    { rank: 7, team: "Vu-onidas", owner: "Vu", wlt: "8-6-0", pf: 1861.66, pa: 1803.07 },
+                    { rank: 8, team: "The Standard is the Standard", owner: "Derek", wlt: "6-8-0", pf: 1906.35, pa: 1943.21 },
+                    { rank: 9, team: "That's a WRAP", owner: "Tyler", wlt: "8-6-0", pf: 1808.63, pa: 1826.80 },
+                    { rank: 10, team: "The Prince of Persia", owner: "Fozzy", wlt: "5-9-0", pf: 1807.36, pa: 1895.30 },
+                    { rank: 11, team: "Football Penguin", owner: "Devon", wlt: "5-9-0", pf: 1718.99, pa: 1759.38 },
+                    { rank: 12, team: "Got That dog In Em", owner: "Josh", wlt: "5-9-0", pf: 1731.76, pa: 1907.29 },
+                    { rank: 13, team: "nACL Tear", owner: "Dylan", wlt: "4-10-0", pf: 1495.09, pa: 1772.02 },
+                    { rank: 14, team: "Garbage Woman", owner: "Erica", wlt: "2-12-0", pf: 1712.31, pa: 2004.95 },
+                ],
+                2021: [
+                    { rank: 1, team: "Korkland Coupons", owner: "Tony", wlt: "9-5-0", pf: 1941.30, pa: 1860.16 },
+                    { rank: 2, team: "Purple Pain", owner: "Vu", wlt: "8-6-0", pf: 2052.20, pa: 1879.11 },
+                    { rank: 3, team: "Football Robot", owner: "Devon", wlt: "9-5-0", pf: 2169.75, pa: 1900.94 },
+                    { rank: 4, team: "The Summer of Rodgers", owner: "Dani", wlt: "9-5-0", pf: 1936.36, pa: 1903.09 },
+                    { rank: 5, team: "Wood Chipper 100%", owner: "Kevin", wlt: "8-6-0", pf: 2010.58, pa: 1881.13 },
+                    { rank: 6, team: "Jimmy Buffet in Jurassic World", owner: "Dylan", wlt: "8-6-0", pf: 2047.66, pa: 1960.07 },
+                    { rank: 7, team: "Death Process", owner: "Serg", wlt: "8-6-0", pf: 1903.03, pa: 1856.93 },
+                    { rank: 8, team: "Do It For He", owner: "Gabe", wlt: "8-6-0", pf: 1852.86, pa: 1911.73 },
+                    { rank: 9, team: "The Prince of Persia", owner: "Fozzy", wlt: "7-7-0", pf: 1995.00, pa: 1839.01 },
+                    { rank: 10, team: "Trash QBs", owner: "Josh", wlt: "6-8-0", pf: 1716.80, pa: 1882.00 },
+                    { rank: 11, team: "Walrus Stallion", owner: "Dal", wlt: "6-8-0", pf: 1977.28, pa: 1938.22 },
+                    { rank: 12, team: "Trash Juice", owner: "Tom", wlt: "5-9-0", pf: 1747.77, pa: 1964.61 },
+                    { rank: 13, team: "Garbage Woman", owner: "Erica", wlt: "4-10-0", pf: 1876.19, pa: 2055.28 },
+                    { rank: 14, team: "That's a WRAP", owner: "Tyler", wlt: "3-11-0", pf: 1662.49, pa: 2056.99 },
+                ],
+                2020: [
+                    { rank: 1, team: "Rebuilding Season", owner: "Gabe", wlt: "7-6-0", pf: 1835.87, pa: 1754.13 },
+                    { rank: 2, team: "Team JoStar", owner: "Josh", wlt: "10-3-0", pf: 1832.16, pa: 1680.56 },
+                    { rank: 3, team: "Death Process", owner: "Serg", wlt: "11-2-0", pf: 1902.40, pa: 1692.27 },
+                    { rank: 4, team: "Sadge", owner: "Tony", wlt: "9-4-0", pf: 2002.65, pa: 1832.82 },
+                    { rank: 5, team: "The Prince of Persia", owner: "Fozzy", wlt: "8-5-0", pf: 1856.61, pa: 1865.53 },
+                    { rank: 6, team: "El Guapo-los", owner: "Vu", wlt: "9-4-0", pf: 1857.80, pa: 1759.69 },
+                    { rank: 7, team: "NICKREEM CHUNT", owner: "Devon", wlt: "5-8-0", pf: 1674.50, pa: 1809.99 },
+                    { rank: 8, team: "Not an Imposter", owner: "Dal", wlt: "6-7-0", pf: 1787.15, pa: 1838.31 },
+                    { rank: 9, team: "Manning's Forehead", owner: "Dani", wlt: "5-8-0", pf: 1736.24, pa: 1657.32 },
+                    { rank: 10, team: "Fozzy's Team", owner: "Dylan", wlt: "7-6-0", pf: 1698.79, pa: 1700.35 },
+                    { rank: 11, team: "The Johnny Utah's", owner: "Mark", wlt: "4-9-0", pf: 1783.98, pa: 1891.58 },
+                    { rank: 12, team: "NOT LAST PLACE!", owner: "Mike M", wlt: "4-9-0", pf: 1737.72, pa: 1908.23 },
+                    { rank: 13, team: "M.T.G.A.", owner: "Kevin", wlt: "3-10-0", pf: 1643.63, pa: 1832.58 },
+                    { rank: 14, team: "Garbage Woman", owner: "Erica", wlt: "3-10-0", pf: 1482.43, pa: 1608.57 },
+                ],
+                2019: [
+                    { rank: 1, team: "The Chosen One Lives", owner: "Dal", wlt: "8-5-0", pf: 1770.22, pa: 1769.43 },
+                    { rank: 2, team: "Rebuilding Season", owner: "Gabe", wlt: "9-4-0", pf: 1873.63, pa: 1618.60 },
+                    { rank: 3, team: "Garbage Woman", owner: "Erica", wlt: "10-3-0", pf: 1935.42, pa: 1579.69 },
+                    { rank: 4, team: "Pick Flick F.C.", owner: "Richard", wlt: "9-4-0", pf: 2038.31, pa: 1911.33 },
+                    { rank: 5, team: "2020 WILL BE BETTER", owner: "Tony", wlt: "8-5-0", pf: 1816.37, pa: 1773.01 },
+                    { rank: 6, team: "Uncle Rico's Team", owner: "Josh", wlt: "8-5-0", pf: 1717.41, pa: 1790.99 },
+                    { rank: 7, team: "Ciara'sHusband'sSon", owner: "Dylan", wlt: "7-6-0", pf: 1758.34, pa: 1708.30 },
+                    { rank: 8, team: "The Johnny Utah's", owner: "Mark", wlt: "6-7-0", pf: 1825.32, pa: 1938.33 },
+                    { rank: 9, team: "El Guapo-los", owner: "Vu", wlt: "6-7-0", pf: 1781.52, pa: 1881.61 },
+                    { rank: 10, team: "The Prince of Persia", owner: "Fozzy", wlt: "6-7-0", pf: 1826.23, pa: 1775.72 },
+                    { rank: 11, team: "Death Process", owner: "Serg", wlt: "5-8-0", pf: 1754.55, pa: 1733.42 },
+                    { rank: 12, team: "0.07", owner: "Devon", wlt: "4-9-0", pf: 1698.19, pa: 1837.04 },
+                    { rank: 13, team: "SanjuGinyuTokusentai", owner: "Jeff", wlt: "3-10-0", pf: 1443.71, pa: 1700.92 },
+                    { rank: 14, team: "Wakanda Warriors", owner: "Mike M", wlt: "2-11-0", pf: 1654.38, pa: 1875.21 },
+                ],
+                2018: [
+                    { rank: 1, team: "Garbage Woman", owner: "Erica", wlt: "9-4-0", pf: 1935.50, pa: 1763.31 },
+                    { rank: 2, team: "0.07", owner: "Devon", wlt: "9-4-0", pf: 1981.13, pa: 1778.44 },
+                    { rank: 3, team: "Korkland Coupons", owner: "Tony", wlt: "8-5-0", pf: 2085.46, pa: 1905.61 },
+                    { rank: 4, team: "Foz is NOT a threat", owner: "Fozzy", wlt: "7-6-0", pf: 1856.16, pa: 1864.90 },
+                    { rank: 5, team: "Own Worst Villain", owner: "Dal", wlt: "9-4-0", pf: 1750.27, pa: 1617.72 },
+                    { rank: 6, team: "Wakanda Warriors", owner: "Mike M", wlt: "7-6-0", pf: 1746.79, pa: 1803.80 },
+                    { rank: 7, team: "Ded Boiz", owner: "Serg", wlt: "5-8-0", pf: 1868.84, pa: 1849.63 },
+                    { rank: 8, team: "SOL", owner: "Josh", wlt: "7-6-0", pf: 1715.63, pa: 1716.38 },
+                    { rank: 9, team: "Thor Footnarok", owner: "Richard", wlt: "6-7-0", pf: 1963.94, pa: 1922.37 },
+                    { rank: 10, team: "M'Brady", owner: "Dylan", wlt: "6-7-0", pf: 1748.76, pa: 1807.54 },
+                    { rank: 11, team: "The Johnny Utah's", owner: "Mark", wlt: "7-6-0", pf: 1861.79, pa: 1861.71 },
+                    { rank: 12, team: "SanjuGinyuTokusentai", owner: "Jeff", wlt: "6-7-0", pf: 1973.06, pa: 1929.82 },
+                    { rank: 13, team: "Rebuilding Season", owner: "Gabe", wlt: "2-11-0", pf: 1741.39, pa: 1997.85 },
+                    { rank: 14, team: "Ready 4 Next Season", owner: "Vu", wlt: "3-10-0", pf: 1479.46, pa: 1889.10 },
+                ],
+                2017: [
+                    { rank: 1, team: "Garbage Woman", owner: "Erica", wlt: "11-3-0", pf: 1888.27, pa: 1663.83 },
+                    { rank: 2, team: "Life finds a way", owner: "Serg", wlt: "10-4-0", pf: 2000.54, pa: 1635.11 },
+                    { rank: 3, team: "Bottles Kombat", owner: "Fozzy", wlt: "10-4-0", pf: 1944.73, pa: 1675.36 },
+                    { rank: 4, team: "The Chosen One(s)", owner: "Dal", wlt: "9-5-0", pf: 1588.31, pa: 1559.16 },
+                    { rank: 5, team: "Gurley Gang", owner: "Mike M", wlt: "8-6-0", pf: 2049.56, pa: 1923.86 },
+                    { rank: 6, team: "The Johnny Utah's", owner: "Mark", wlt: "7-7-0", pf: 1948.29, pa: 1869.13 },
+                    { rank: 7, team: "#JusticeForDarnell", owner: "Devon", wlt: "6-8-0", pf: 1953.00, pa: 1966.43 },
+                    { rank: 8, team: "Jon Snow Attacks!", owner: "Richard", wlt: "8-6-0", pf: 1801.69, pa: 1781.78 },
+                    { rank: 9, team: "Bum Squad", owner: "Gabe", wlt: "6-8-0", pf: 1830.48, pa: 1898.49 },
+                    { rank: 10, team: "M'Brady", owner: "Dylan", wlt: "6-7-0", pf: 1748.76, pa: 1807.54 },
+                    { rank: 11, team: "The New Hope", owner: "Jeff", wlt: "2-12-0", pf: 1565.43, pa: 1973.29 },
+                    { rank: 12, team: "Bottles and the Harr", owner: "Harris F", wlt: "2-12-0", pf: 1397.00, pa: 1902.98 },
+                ],
+                2016: [
+                    { rank: 1, team: "Boi Bye Week", owner: "Devon", wlt: "9-5-0", pf: 2281.01, pa: 2151.15 },
+                    { rank: 2, team: "Garbage Woman", owner: "Erica", wlt: "9-5-0", pf: 2075.75, pa: 1953.98 },
+                    { rank: 3, team: "River's Bolo Tie", owner: "Dylan", wlt: "9-5-0", pf: 2097.90, pa: 1951.38 },
+                    { rank: 4, team: "Smooth Apple Pie", owner: "Serg", wlt: "9-5-0", pf: 2037.97, pa: 1901.57 },
+                    { rank: 5, team: "The Johnny Utah's", owner: "Mark", wlt: "8-6-0", pf: 2022.95, pa: 1885.67 },
+                    { rank: 6, team: "Scum Junker", owner: "Gabe", wlt: "7-7-0", pf: 2039.66, pa: 1972.47 },
+                    { rank: 7, team: "Web Warriors", owner: "Jeff", wlt: "8-6-0", pf: 2054.69, pa: 2093.70 },
+                    { rank: 8, team: "D.Va Online", owner: "Dal", wlt: "7-7-0", pf: 2114.56, pa: 2036.01 },
+                    { rank: 9, team: "V for Vudacious", owner: "Vu", wlt: "7-7-0", pf: 1975.93, pa: 2013.09 },
+                    { rank: 10, team: "Eleven's 11", owner: "Seth", wlt: "6-8-0", pf: 1980.14, pa: 1925.34 },
+                    { rank: 11, team: "Chaotic Neutral", owner: "Fozzy", wlt: "5-9-0", pf: 1861.81, pa: 2186.65 },
+                    { rank: 12, team: "JAV YOU SEEN ME?", owner: "Javi", wlt: "0-14-0", pf: 1592.45, pa: 2063.81 },
+                ],
+                2015: [
+                    { rank: 1, team: "Epic Bail", owner: "Serg", wlt: "10-4-0", pf: 2133.24, pa: 1781.82 },
+                    { rank: 2, team: "Foz is THE Threat", owner: "Fozzy", wlt: "13-1-0", pf: 2506.20, pa: 1751.80 },
+                    { rank: 3, team: "Mavs of Dunshire", owner: "Dal", wlt: "9-5-0", pf: 2129.43, pa: 1908.06 },
+                    { rank: 4, team: "OSS Spy Kids", owner: "Gabe", wlt: "10-4-0", pf: 2150.54, pa: 1838.01 },
+                    { rank: 5, team: "Solid Snakes", owner: "Mike M", wlt: "8-6-0", pf: 2056.23, pa: 1788.39 },
+                    { rank: 6, team: "Prime Time", owner: "Ryan B", wlt: "9-5-0", pf: 2093.23, pa: 1892.65 },
+                    { rank: 7, team: "Cute Anime Grills", owner: "Dylan", wlt: "6-8-0", pf: 1904.58, pa: 2112.66 },
+                    { rank: 8, team: "The Johnny Utah's", owner: "Mark", wlt: "6-8-0", pf: 1959.65, pa: 2071.12 },
+                    { rank: 9, team: "Kirksville Cousins", owner: "Sean", wlt: "5-9-0", pf: 2033.49, pa: 2366.46 },
+                    { rank: 10, team: "Erica is THE Worst", owner: "Erica", wlt: "4-10-0", pf: 1933.30, pa: 2285.51 },
+                    { rank: 11, team: "SuperSentaiZyuranger", owner: "Jeff", wlt: "2-12-0", pf: 1623.43, pa: 2047.57 },
+                    { rank: 12, team: "almighty_zeus", owner: "Zeus", wlt: "2-12-0", pf: 1345.97, pa: 2025.24 },
+                ],
+                2014: [
+                    { rank: 1, team: "Dont Want Your Life", owner: "Serg", wlt: "10-4-0", pf: 2374.11, pa: 1853.47 },
+                    { rank: 2, team: "Prime Time", owner: "Ryan B", wlt: "10-4-0", pf: 2242.96, pa: 1928.27 },
+                    { rank: 3, team: "Cute Anime Grills", owner: "Dylan", wlt: "10-4-0", pf: 2042.02, pa: 1829.82 },
+                    { rank: 4, team: "Black & Tan", owner: "Mike M", wlt: "10-4-0", pf: 2114.62, pa: 1953.96 },
+                    { rank: 5, team: "Men in Tights", owner: "Dal", wlt: "8-6-0", pf: 1935.96, pa: 2013.65 },
+                    { rank: 6, team: "The Johnny Utah's", owner: "Mark", wlt: "6-8-0", pf: 1906.35, pa: 1871.04 },
+                    { rank: 7, team: "Javi's Team", owner: "Javi", wlt: "5-9-0", pf: 1780.16, pa: 1931.66 },
+                    { rank: 8, team: "MonsterGirlSoccerMom", owner: "Gabe", wlt: "6-8-0", pf: 1982.76, pa: 1924.69 },
+                    { rank: 9, team: "kyle de's Team", owner: "Kyle", wlt: "3-11-0", pf: 1554.96, pa: 2048.77 },
+                    { rank: 10, team: "'95 Chicago Bulls", owner: "Jeff", wlt: "2-12-0", pf: 1573.91, pa: 2152.48 },
+                ]
+            },
+
+            // --- Playoff Matchups Data ---
+            playoffMatchups: {
+                2014: [
+                    // Semifinals (Winners advance to Final, Losers may play 3rd place game or finish 3rd/4th)
+                    { round: "Semifinal", winner: "Serg", winnerTeam: "Dont Want Your Life", loser: "Dylan", loserTeam: "Cute Anime Grills", winnerPF: null, loserPF: null },
+                    { round: "Semifinal", winner: "Ryan B", winnerTeam: "Prime Time", loser: "Mike M", loserTeam: "Black & Tan", winnerPF: null, loserPF: null },
+                    // Finals
+                    { round: "Final", winner: "Serg", winnerTeam: "Dont Want Your Life", loser: "Ryan B", loserTeam: "Prime Time", winnerPF: null, loserPF: null },
+                    // Assuming no 3rd place match, 3rd/4th taken from seasonStandings
+                ],
+                2015: [
+                    // Semifinals (Serg vs Dal, Fozzy vs Gabe)
+                    { round: "Semifinal", winner: "Serg", winnerTeam: "Epic Bail", loser: "Dal", loserTeam: "Mavs of Dunshire", winnerPF: null, loserPF: null },
+                    { round: "Semifinal", winner: "Fozzy", winnerTeam: "Foz is THE Threat", loser: "Gabe", loserTeam: "OSS Spy Kids", winnerPF: null, loserPF: null },
+                    // Finals
+                    { round: "Final", winner: "Serg", winnerTeam: "Epic Bail", loser: "Fozzy", loserTeam: "Foz is THE Threat", winnerPF: null, loserPF: null },
+                ],
+                2016: [
+                    // Semifinals (Devon vs Dylan, Erica vs Serg)
+                    { round: "Semifinal", winner: "Devon", winnerTeam: "Boi Bye Week", loser: "Dylan", loserTeam: "River's Bolo Tie", winnerPF: null, loserPF: null },
+                    { round: "Semifinal", winner: "Erica", winnerTeam: "Garbage Woman", loser: "Serg", loserTeam: "Smooth Apple Pie", winnerPF: null, loserPF: null },
+                    // Finals
+                    { round: "Final", winner: "Devon", winnerTeam: "Boi Bye Week", loser: "Erica", loserTeam: "Garbage Woman", winnerPF: null, loserPF: null },
+                ],
+                2017: [
+                    // Semifinals 
+                    { round: "Semifinal", winner: "Erica", winnerTeam: "Garbage Woman", loser: "Fozzy", loserTeam: "Bottles Kombat", winnerPF: null, loserPF: null },
+                    { round: "Semifinal", winner: "Serg", winnerTeam: "Life finds a way", loser: "Dal", loserTeam: "The Chosen One(s)", winnerPF: null, loserPF: null },
+                    // Finals
+                    { round: "Final", winner: "Erica", winnerTeam: "Garbage Woman", loser: "Serg", loserTeam: "Life finds a way", winnerPF: null, loserPF: null },
+                ],
+                2018: [
+                    // Quarterfinals (QF)
+                    // QF 1: Tony (Winner) vs. Mark (Loser)
+                    { round: "Quarterfinal", winner: "Tony", winnerTeam: "Korkland Coupons", loser: "Mark", loserTeam: "The Johnny Utah's", winnerPF: null, loserPF: null },
+                    // QF 2: Fozzy (Winner) vs. Dal (Loser)
+                    { round: "Quarterfinal", winner: "Fozzy", winnerTeam: "Foz is NOT a threat", loser: "Dal", loserTeam: "Own Worst Villain", winnerPF: null, loserPF: null },
+
+                    // Semifinals (SF) - Winners advanced to final
+                    // SF 1: Erica (Bye Winner) vs. Tony (QF Winner)
+                    { round: "Semifinal", winner: "Erica", winnerTeam: "Garbage Woman", loser: "Tony", loserTeam: "Korkland Coupons", winnerPF: null, loserPF: null },
+                    // SF 2: Devon (Bye Winner) vs. Fozzy (QF Winner)
+                    { round: "Semifinal", winner: "Devon", winnerTeam: "0.07", loser: "Fozzy", loserTeam: "Foz is NOT a threat", winnerPF: null, loserPF: null },
+
+                    // Finals
+                    { round: "Final", winner: "Erica", winnerTeam: "Garbage Woman", loser: "Devon", loserTeam: "0.07", winnerPF: null, loserPF: null },
+                ],
+                2019: [
+                    // QF 1: Tony (Loss) vs Dal (Win)
+                    { round: "Quarterfinal", winner: "Dal", winnerTeam: "The Chosen One Lives", loser: "Tony", loserTeam: "2020 WILL BE BETTER", winnerPF: null, loserPF: null },
+                    // QF 2: Josh (Loss) vs Gabe (Win)
+                    { round: "Quarterfinal", winner: "Gabe", winnerTeam: "Rebuilding Season", loser: "Josh", loserTeam: "Uncle Rico's Team", winnerPF: null, loserPF: null },
+                    // SF 1: Erica (Bye Loss) vs Dal (QF Winner)
+                    { round: "Semifinal", winner: "Dal", winnerTeam: "The Chosen One Lives", loser: "Erica", loserTeam: "Garbage Woman", winnerPF: null, loserPF: null },
+                    // SF 2: Richard (Bye Loss) vs Gabe (QF Winner)
+                    { round: "Semifinal", winner: "Gabe", winnerTeam: "Rebuilding Season", loser: "Richard", loserTeam: "Pick Flick F.C.", winnerPF: null, loserPF: null },
+                    // Final
+                    { round: "Final", winner: "Dal", winnerTeam: "The Chosen One Lives", loser: "Gabe", loserTeam: "Rebuilding Season", winnerPF: null, loserPF: null },
+                ],
+                2020: [
+                    // QF 1: Fozzy (Loss) vs Tony (Win)
+                    { round: "Quarterfinal", winner: "Tony", winnerTeam: "Sadge", loser: "Fozzy", loserTeam: "The Prince of Persia", winnerPF: null, loserPF: null },
+                    // QF 2: Vu (Loss) vs Gabe (Win)
+                    { round: "Quarterfinal", winner: "Gabe", winnerTeam: "Rebuilding Season", loser: "Vu", loserTeam: "El Guapo-los", winnerPF: null, loserPF: null },
+                    // SF 1: Josh (Bye Win) vs Tony (QF Winner Loss)
+                    { round: "Semifinal", winner: "Josh", winnerTeam: "Team JoStar", loser: "Tony", loserTeam: "Sadge", winnerPF: null, loserPF: null },
+                    // SF 2: Serg (Bye Loss) vs Gabe (QF Winner Win)
+                    { round: "Semifinal", winner: "Gabe", winnerTeam: "Rebuilding Season", loser: "Serg", loserTeam: "Death Process", winnerPF: null, loserPF: null },
+                    // Final
+                    { round: "Final", winner: "Gabe", winnerTeam: "Rebuilding Season", loser: "Josh", loserTeam: "Team JoStar", winnerPF: null, loserPF: null },
+                ],
+                2021: [
+                    // QF 1: Dylan (Loss) vs Vu (Win)
+                    { round: "Quarterfinal", winner: "Vu", winnerTeam: "Purple Pain", loser: "Dylan", loserTeam: "Jimmy Buffet in Jurassic World", winnerPF: null, loserPF: null },
+                    // QF 2: Kevin (Loss) vs Dani (Win)
+                    { round: "Quarterfinal", winner: "Dani", winnerTeam: "The Summer of Rodgers", loser: "Kevin", loserTeam: "Wood Chipper 100%", winnerPF: null, loserPF: null },
+                    // SF 1: Tony (Bye Win) vs Dani (QF Winner Loss)
+                    { round: "Semifinal", winner: "Tony", winnerTeam: "Korkland Coupons", loser: "Dani", loserTeam: "The Summer of Rodgers", winnerPF: null, loserPF: null },
+                    // SF 2: Devon (Bye Loss) vs Vu (QF Winner Win)
+                    { round: "Semifinal", winner: "Vu", winnerTeam: "Purple Pain", loser: "Devon", loserTeam: "Football Robot", winnerPF: null, loserPF: null },
+                    // Final
+                    { round: "Final", winner: "Tony", winnerTeam: "Korkland Coupons", loser: "Vu", loserTeam: "Purple Pain", winnerPF: null, loserPF: null },
+                ],
+                2022: [
+                    // QF 1: Gabe (Loss) vs Serg (Win)
+                    { round: "Quarterfinal", winner: "Serg", winnerTeam: "Death Process", loser: "Gabe", loserTeam: "Seduced In Mediocre Players", winnerPF: null, loserPF: null },
+                    // QF 2: Dal (Loss) vs Tony (Win)
+                    { round: "Quarterfinal", winner: "Tony", winnerTeam: "Korkland Coupons", loser: "Dal", loserTeam: "A Knight and his Stallion", winnerPF: null, loserPF: null },
+                    // SF 1: Tom (Bye Win) vs Serg (QF Winner Loss)
+                    { round: "Semifinal", winner: "Tom", winnerTeam: "Trash Juice #1 Gime That Crown", loser: "Serg", loserTeam: "Death Process", winnerPF: null, loserPF: null },
+                    // SF 2: Dani (Bye Win) vs Tony (QF Winner Loss)
+                    { round: "Semifinal", winner: "Dani", winnerTeam: "J. Waddle Dee", loser: "Tony", loserTeam: "Korkland Coupons", winnerPF: null, loserPF: null },
+                    // Final
+                    { round: "Final", winner: "Tom", winnerTeam: "Trash Juice #1 Gime That Crown", loser: "Dani", loserTeam: "J. Waddle Dee", winnerPF: null, loserPF: null },
+                ],
+                2023: [
+                    // QF 1: Erica (Loss) vs Gabe (Win)
+                    { round: "Quarterfinal", winner: "Gabe", winnerTeam: "Seduced In Mediocre Players", loser: "Erica", loserTeam: "Garbage Woman", winnerPF: null, loserPF: null },
+                    // QF 2: Dal (Loss) vs Devon (Win)
+                    { round: "Quarterfinal", winner: "Devon", winnerTeam: "D.K. December", loser: "Dal", loserTeam: "Enter the Stallion", winnerPF: null, loserPF: null },
+                    // SF 1: Serg (Bye Win) vs Devon (QF Winner Loss)
+                    { round: "Semifinal", winner: "Serg", winnerTeam: "Death Process", loser: "Devon", loserTeam: "D.K. December", winnerPF: null, loserPF: null },
+                    // SF 2: Tom (Bye Loss) vs Gabe (QF Winner Win)
+                    { round: "Semifinal", winner: "Gabe", winnerTeam: "Seduced In Mediocre Players", loser: "Tom", loserTeam: "Back to Having Nothing", winnerPF: null, loserPF: null },
+                    // Final
+                    { round: "Final", winner: "Gabe", winnerTeam: "Seduced In Mediocre Players", loser: "Serg", loserTeam: "Death Process", winnerPF: null, loserPF: null },
+                ],
+                2024: [
+                    // QF 1: Dylan (Loss) vs Dal (Win)
+                    { round: "Quarterfinal", winner: "Dal", winnerTeam: "Enter the Stallion", loser: "Dylan", loserTeam: "Experience Bij", winnerPF: null, loserPF: null },
+                    // QF 2: Erica (Loss) vs Devon (Win)
+                    { round: "Quarterfinal", winner: "Devon", winnerTeam: "#JUSTICEFORDARNELL", loser: "Erica", loserTeam: "Garbage Woman", winnerPF: null, loserPF: null },
+                    // SF 1: Dal (QF Winner Win) vs Serg (Bye Loss)
+                    { round: "Semifinal", winner: "Dal", winnerTeam: "Enter the Stallion", loser: "Serg", loserTeam: "Death Process", winnerPF: null, loserPF: null },
+                    // SF 2: Grace (Bye Win) vs Devon (QF Winner Loss)
+                    { round: "Semifinal", winner: "Grace", winnerTeam: "I Love Wine", loser: "Devon", loserTeam: "#JUSTICEFORDARNELL", winnerPF: null, loserPF: null },
+                    // Final
+                    { round: "Final", winner: "Dal", winnerTeam: "Enter the Stallion", loser: "Grace", loserTeam: "I Love Wine", winnerPF: null, loserPF: null },
+                ],
+            },
+
+            // --- Owner-to-TeamName History (for Profile View) ---
+            ownerTeamHistory: {
+                "Dal": { 2024: "Enter the Stallion", 2023: "Enter the Stallion", 2022: "A Knight and his Stallion", 2019: "The Chosen One Lives", 2018: "Own Worst Villain", 2017: "The Chosen One(s)", 2016: "D.Va Online", 2015: "Mavs of Dunshire", 2014: "Men in Tights"},
+                "Serg": { 2024: "Death Process", 2023: "Death Process", 2022: "Death Process", 2021: "Death Process", 2019: "Death Process", 2018: "Ded Boiz", 2017: "Life finds a way", 2016: "Smooth Apple Pie", 2015: "Epic Bail", 2014: "Dont Want Your Life"},
+                "Gabe": { 2024: "Don't fuckin look at me", 2023: "Seduced In Mediocre Players", 2022: "Seduced In Mediocre Players", 2021: "Do It For He", 2020: "Rebuilding Season", 2019: "Rebuilding Season", 2018: "Rebuilding Season", 2017: "Bum Squad", 2016: "Scum Junker", 2015: "OSS Spy Kids", 2014: "MonsterGirlSoccerMom"},
+                "Dylan": { 2024: "Experience Bij", 2023: "River's Bolo Tie", 2022: "nACL Tear", 2021: "Jimmy Buffet in Jurassic World", 2020: "Fozzy's Team", 2019: "Ciara'sHusband'sSon", 2018: "M'Brady", 2017: "M'Brady", 2016: "River's Bolo Tie", 2015: "Cute Anime Grills", 2014: "Cute Anime Grills"},
+                "Erica": { 2024: "Garbage Woman", 2023: "Garbage Woman", 2022: "Garbage Woman", 2021: "Garbage Woman", 2020: "Garbage Woman", 2019: "Garbage Woman", 2018: "Garbage Woman", 2017: "Garbage Woman", 2016: "Garbage Woman", 2015: "Erica is THE Worst"},
+                "Devon": { 2024: "#JUSTICEFORDARNELL", 2023: "D.K. December", 2022: "Football Penguin", 2021: "Football Robot", 2020: "NICKREEM CHUNT", 2019: "0.07", 2018: "0.07", 2017: "#JusticeForDarnell", 2016: "Boi Bye Week"},
+                "Fozzy": { 2022: "The Prince of Persia", 2021: "The Prince of Persia", 2020: "The Prince of Persia", 2019: "The Prince of Persia", 2018: "Foz is NOT a threat", 2017: "Bottles Kombat", 2016: "Chaotic Neutral", 2015: "Foz is THE Threat"},
+                "Josh": { 2024: "Seeing Ghosts", 2023: "ALLMYFELLAS.mp3", 2022: "Got That dog In Em", 2021: "Trash QBs", 2020: "Team JoStar", 2019: "Uncle Rico's Team", 2018: "SOL"},
+                "Vu": { 2023: "🍑🍑🍑", 2022: "Vu-onidas", 2021: "Purple Pain", 2020: "El Guapo-los", 2019: "El Guapo-los", 2018: "Ready 4 Next Season", 2016: "V for Vudacious"},
+                "Mike M": { 2020: "NOT LAST PLACE!", 2019: "Wakanda Warriors", 2018: "Wakanda Warriors", 2017: "Gurley Gang", 2015: "Solid Snakes", 2014: "Black & Tan"},
+                "Jeff": { 2019: "SanjuGinyuTokusentai", 2017: "The New Hope", 2016: "Web Warriors", 2015: "SuperSentaiZyuranger", 2014: "'95 Chicago Bulls"},
+                "Tony": { 2022: "Korkland Coupons", 2021: "Korkland Coupons", 2020: "Sadge", 2019: "2020 WILL BE BETTER", 2018: "Korkland Coupons"},
+                "Mark": { 2020: "The Johnny Utah's", 2019: "The Johnny Utah's", 2018: "The Johnny Utah's", 2017: "The Johnny Utah's", 2016: "The Johnny Utah's", 2015: "The Johnny Utah's", 2014: "The Johnny Utah's"},
+                "Dani": { 2024: "#1 Fan", 2023: "Heavy Metal Hamsters", 2022: "J. Waddle Dee", 2021: "The Summer of Rodgers", 2020: "Manning's Forehead"},
+                "Tom": { 2024: "xCEEDEEZXLzXAKAXLMxDOGWATERx", 2023: "Back to Having Nothing", 2022: "Trash Juice #1 Gime That Crown", 2021: "Trash Juice"},
+                "Tyler": { 2024: "Mr. Unliiimiiited", 2023: "I'm baaaaack... not", 2022: "That's a WRAP", 2021: "That's a WRAP"},
+                "Derek": { 2024: "The Standard is the Standard", 2023: "The Standard is the Standard", 2022: "The Standard is the Standard"},
+                "Grace": { 2024: "I Love Wine"},
+                "Richard": { 2019: "Pick Flick F.C.", 2018: "Thor Footnarok", 2017: "Jon Snow Attacks!"},
+                "Ryan B": { 2015: "Prime Time", 2014: "Prime Time"},
+                "Kevin": { 2020: "M.T.G.A.", 2021: "Wood Chipper 100%"},
+                "Harris F": { 2017: "Bottles and the Harr"},
+                "Javi": { 2016: "JAV YOU SEEN ME?", 2014: "Javi's Team"},
+                "Seth": { 2016: "Eleven's 11"},
+                "Sean": { 2015: "Kirksville Cousins"},
+                "Zeus": { 2015: "almighty_zeus"},
+                "Kyle": { 2014: "kyle de's Team"},
+            },
+
+            // --- Placeholder Logos (Kept for completeness) ---
+            teamLogos: {
+                "Dal": "https://placehold.co/40x40/000000/FFD700?text=Dal", 
+                "Serg": "https://placehold.co/40x40/000000/FFD700?text=Sg", 
+                "Gabe": "https://placehold.co/40x40/000000/FFD700?text=Gabe",
+                "Dylan": "https://placehold.co/40x40/000000/FFD700?text=Dy",
+                "Erica": "https://placehold.co/40x40/000000/FFD700?text=Er",
+                "Devon": "https://placehold.co/40x40/000000/FFD700?text=Dv",
+                "Fozzy": "https://placehold.co/40x40/000000/FFD700?text=Foz",
+                "Josh": "https://placehold.co/40x40/000000/FFD700?text=Jh",
+                "Vu": "https://placehold.co/40x40/000000/FFD700?text=Vu",
+                "Mike M": "https://placehold.co/40x40/000000/FFD700?text=MM",
+                "Jeff": "https://placehold.co/40x40/000000/FFD700?text=Jf",
+                "Tony": "https://placehold.co/40x40/000000/FFD700?text=Ty",
+                "Mark": "https://placehold.co/40x40/000000/FFD700?text=Mk",
+                "Dani": "https://placehold.co/40x40/000000/FFD700?text=Dn",
+                "Tom": "https://placehold.co/40x40/000000/FFD700?text=Tm",
+                "Tyler": "https://placehold.co/40x40/000000/FFD700?text=Tlr",
+                "Derek": "https://placehold.co/40x40/000000/FFD700?text=Drk",
+                "Grace": "https://placehold.co/40x40/000000/FFD700?text=G",
+                "Richard": "https://placehold.co/40x40/000000/FFD700?text=Rch",
+                "Ryan B": "https://placehold.co/40x40/000000/FFD700?text=RB",
+                "Kevin": "https://placehold.co/40x40/000000/FFD700?text=Kv",
+                "Harris F": "https://placehold.co/40x40/000000/FFD700?text=HF",
+                "Javi": "https://placehold.co/40x40/000000/FFD700?text=Jv",
+                "Seth": "https://placehold.co/40x40/000000/FFD700?text=St",
+                "Sean": "https://placehold.co/40x40/000000/FFD700?text=Sn",
+                "Zeus": "https://placehold.co/40x40/000000/FFD700?text=Z",
+                "Kyle": "https://placehold.co/40x40/000000/FFD700?text=Ky",
+            }
+        };
+
+        const LEAGUE_NAME = "Garbage League";
+        const CHAMPION_ICON = '🏆';
+        const RUNNER_UP_ICON = '🥈';
+        const THIRD_PLACE_ICON = '🥉';
+
+        // --- UTILITY FUNCTIONS ---
+
+        function formatNumber(num, decimalPlaces = 2) {
+            if (num === null || num === undefined) return 'N/A';
+            // Round the number to avoid floating point issues before formatting
+            num = parseFloat(num.toFixed(decimalPlaces));
+            return num.toLocaleString('en-US', { minimumFractionDigits: decimalPlaces, maximumFractionDigits: decimalPlaces });
+        }
+
+        // Modified getLogoUrl to use the placeholder URLs provided in the data
+        function getLogoUrl(ownerName) {
+            return leagueData.teamLogos[ownerName] || 'https://placehold.co/40x40/000000/FFD700?text=GL';
+        }
+
+        function getOwnerStats(ownerName) {
+            return leagueData.owners.find(o => o.name === ownerName);
+        }
+
+        function getTeam(year, rank) {
+            return leagueData.seasonStandings[year]?.find(s => s.rank === rank);
+        }
+        
+        // --- DATA ENHANCEMENT ---
+        // Calculate Win Percentage and attach it to each owner object
+        leagueData.owners.forEach(owner => {
+            const [wins, losses, ties] = owner.wlt.split('-').map(Number);
+            owner.winPct = owner.games > 0 ? (wins / owner.games) : 0;
+            // Recalculate average PF based on the correct total season count
+            owner.avgPF = owner.totalPF / owner.totalSeasons;
+        });
+
+        // --- SORTING LOGIC FIXED ---
+        let currentSortKey = 'champs'; 
+        let currentSortDir = 'desc'; 
+        
+        window.handleSort = (key) => {
+            if (currentSortKey === key) {
+                currentSortDir = (currentSortDir === 'desc') ? 'asc' : 'desc';
+            } else {
+                currentSortKey = key;
+                currentSortDir = 'desc'; // Default to descending for new key
+            }
+
+            // Only re-render the All-Time Records table when sorting is performed
+            renderAllTimeRecords(); 
+        }
+
+        function sortData(data, key, direction) {
+            const sorted = [...data].sort((a, b) => {
+                let aVal = a[key];
+                let bVal = b[key];
+
+                // Check for keys that should be sorted numerically (including the new winPct)
+                const isNumeric = ['totalSeasons', 'games', 'totalPF', 'avgPF', 'champs', 's2', 's3', 's4', 'winPct', 'psw', 'byes'].includes(key);
+
+                if (key === 'wlt') {
+                    // Custom sorting for W-L-T: Primary key is Wins, Secondary is Losses (fewer losses is better)
+                    const [aW, aL] = aVal.split('-').map(Number);
+                    const [bW, bL] = bVal.split('-').map(Number);
+                    
+                    if (aW !== bW) return direction === 'asc' ? aW - bW : bW - aW;
+                    return direction === 'asc' ? aL - bL : bL - aL; // ASC = fewer losses is ranked higher (aL < bL)
+                }
+                
+                if (isNumeric) {
+                    // Numeric comparison
+                    return direction === 'asc' ? aVal - bVal : bVal - aVal;
+                } else {
+                    // String comparison (name)
+                    return direction === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
+                }
+            });
+            return sorted;
+        }
+
+        // --- RENDER FUNCTIONS ---
+
+        function getChampion(year) {
+            return leagueData.champions.find(c => c.year === year);
+        }
+
+        function getDefendingChampion() {
+            const latestYear = Math.max(...leagueData.champions.map(c => c.year));
+            return getChampion(latestYear);
+        }
+
+        function renderSeasonBreakdown() {
+            const years = Object.keys(leagueData.seasonStandings).map(Number).sort((a, b) => b - a);
+            const latestYear = years[0];
+            const champion = getChampion(latestYear);
+
+            // Removed championTitle calculation
+
+            const container = document.getElementById('content-area');
+            container.innerHTML = `
+                <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between p-4 bg-dark-primary rounded-lg shadow-xl border border-gray-700/50">
+                    <h2 class="text-3xl font-extrabold text-white mb-2 sm:mb-0">Seasonal Standings</h2>
+                </div>
+                
+                <div class="flex items-center space-x-4 mb-6">
+                    <label for="season-select" class="text-lg font-medium text-white">Select Season:</label>
+                    <select id="season-select" onchange="window.displaySeason(this.value)" class="p-2 bg-gray-700 text-white rounded-md border border-gray-600 focus:ring-2 focus:ring-amber-500">
+                        ${years.map(year => `<option value="${year}" ${year === latestYear ? 'selected' : ''}>${year}</option>`).join('')}
+                    </select>
+                </div>
+
+                <div id="season-standings-display"></div>
+            `;
+
+            window.displaySeason(latestYear);
+        }
+
+        window.displaySeason = (year) => {
+            const standings = leagueData.seasonStandings[year];
+            if (!standings) return document.getElementById('season-standings-display').innerHTML = `<p class="text-red-400">No standings data available for ${year}.</p>`;
+
+            const champion = getChampion(Number(year));
+            
+            let headerHtml = `<div class="p-4 bg-gray-900 rounded-t-lg mb-4 shadow-2xl border-b border-amber-500/50">`;
+            
+            // Render specific champion banner for the selected year
+            if (champion) {
+                headerHtml += `
+                    <div class="flex flex-col sm:flex-row items-center sm:justify-between">
+                        <div class="flex items-center mb-2 sm:mb-0">
+                            <span class="text-5xl font-black text-amber-500 mr-4">${year}</span>
+                            <div>
+                                <p class="text-xl font-semibold text-white">Champion: ${champion.owner} (${champion.team})</p>
+                                <p class="text-sm text-gray-400">Regular Season Record: ${champion.record}</p>
+                            </div>
+                        </div>
+                        <span class="text-4xl">${CHAMPION_ICON}</span>
+                    </div>
+                `;
+            }
+            headerHtml += `</div>`;
+
+            document.getElementById('season-standings-display').innerHTML = headerHtml + `
+                <div class="overflow-x-auto bg-dark-primary rounded-b-lg border border-gray-700/50">
+                    <table class="min-w-full text-sm text-left text-white">
+                        <thead class="text-xs uppercase bg-gray-800 text-accent-gold border-b border-gray-700">
+                            <tr>
+                                <th scope="col" class="px-6 py-3">Rank</th>
+                                <th scope="col" class="px-6 py-3">Team Name</th>
+                                <th scope="col" class="px-6 py-3">Owner</th>
+                                <th scope="col" class="px-6 py-3">W-L-T</th>
+                                <th scope="col" class="px-6 py-3">PF</th>
+                                <th scope="col" class="px-6 py-3">PA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${standings.map(s => `
+                                <tr class="border-b border-gray-700 hover:bg-gray-700/50 ${s.rank <= 3 ? 'bg-gray-800/70 font-semibold' : ''}">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        ${s.rank === 1 ? CHAMPION_ICON : s.rank === 2 ? RUNNER_UP_ICON : s.rank === 3 ? THIRD_PLACE_ICON : s.rank}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">${s.team}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap cursor-pointer text-amber-300 hover:underline" onclick="window.setActiveTab('owner-profile', '${s.owner}')">${s.owner}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">${s.wlt}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-green-400">${formatNumber(s.pf)}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-red-400">${formatNumber(s.pa)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function renderChampionshipRollCall() {
+            const container = document.getElementById('content-area');
+            container.innerHTML = `
+                <h2 class="text-3xl font-bold mb-6 text-yellow-400">Hall of Champions ${CHAMPION_ICON}</h2>
+                <div class="space-y-4">
+                    ${leagueData.champions.map((c, index) => `
+                        <div class="p-6 bg-dark-primary rounded-lg shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between transition-transform duration-300 hover:scale-[1.02] border border-amber-500/50">
+                            <div class="flex items-center mb-3 sm:mb-0">
+                                <span class="text-4xl font-extrabold text-amber-500 mr-4">${c.year}</span>
+                                <div>
+                                    <p class="text-xl font-semibold cursor-pointer text-amber-300 hover:underline" onclick="window.setActiveTab('owner-profile', '${c.owner}')">${c.owner} (${c.team})</p>
+                                    <p class="text-sm text-gray-400">Regular Season Record: ${c.record}</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-2xl font-bold text-green-400">${CHAMPION_ICON} Champion</p>
+                                <p class="text-xs text-gray-500">${c.score}</p>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // --- RENDER FUNCTION: PLAYOFF HISTORY ---
+        function renderPlayoffHistory() {
+            const container = document.getElementById('content-area');
+            const years = Object.keys(leagueData.seasonStandings).map(Number).sort((a, b) => b - a);
+
+            const playoffCardsHtml = years.map(year => {
+                const yearMatchups = leagueData.playoffMatchups[year];
+                let contentHtml = '';
+
+                if (yearMatchups && yearMatchups.length > 0) {
+                    // --- Detailed Matchup View (e.g., 2014-2024) ---
+                    const quarterfinal = yearMatchups.filter(m => m.round === 'Quarterfinal');
+                    const semifinals = yearMatchups.filter(m => m.round === 'Semifinal');
+                    const final = yearMatchups.find(m => m.round === 'Final');
+
+                    const getMatchupHtml = (matchup) => `
+                        <div class="flex flex-col p-3 bg-gray-800 rounded border border-gray-700">
+                            <p class="text-xs text-gray-400 mb-1">${matchup.round === 'Semifinal' ? 'SF' : matchup.round === 'Quarterfinal' ? 'QF' : matchup.round}</p>
+                            <p class="text-sm font-medium cursor-pointer text-green-400 hover:underline" onclick="window.setActiveTab('owner-profile', '${matchup.winner}')">${matchup.winner} (${matchup.winnerTeam})</p>
+                            <p class="text-xs text-gray-400">vs</p>
+                            <p class="text-sm cursor-pointer text-red-400 hover:underline" onclick="window.setActiveTab('owner-profile', '${matchup.loser}')">${matchup.loser} (${matchup.loserTeam})</p>
+                        </div>
+                    `;
+
+                    // Check for Byes
+                    const numTeams = leagueData.seasonStandings[year].length;
+                    const byes = numTeams > 4 && quarterfinal.length === (numTeams / 2) - 1 ? 2 : 0;
+                    
+                    let byesHtml = '';
+                    if (byes === 2) {
+                        // Dynamically determine the 2 bye recipients based on season standings rank 1 and 2
+                        const topTwo = [getTeam(year, 1), getTeam(year, 2)].filter(t => t);
+                        byesHtml = `
+                            <div class="mb-4">
+                                <h4 class="text-xl font-bold text-white border-b border-gray-700/50 pb-2 mb-3">Byes (Top 2 Seeds)</h4>
+                                <div class="grid grid-cols-2 gap-4 text-center">
+                                    ${topTwo.map(t => `<div class="p-3 bg-gray-800 rounded border border-gray-700"><p class="text-base text-amber-300 font-semibold cursor-pointer hover:underline" onclick="window.setActiveTab('owner-profile', '${t.owner}')">${t.owner}</p><p class="text-xs text-gray-500">(${t.rank}${t.rank === 1 ? 'st' : 'nd'} Seed)</p></div>`).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }
+                    
+
+                    contentHtml = `
+                        ${byesHtml}
+
+                        ${quarterfinal.length > 0 ? `
+                            <div class="mt-4">
+                                <h4 class="text-xl font-bold text-white border-b border-gray-700/50 pb-2 mb-3">Quarterfinals</h4>
+                                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                    ${quarterfinal.map(getMatchupHtml).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        <div class="mt-6">
+                            <h4 class="text-xl font-bold text-white border-b border-gray-700/50 pb-2 mb-3">Semifinals</h4>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                ${semifinals.map(getMatchupHtml).join('')}
+                            </div>
+                        </div>
+
+                        <div class="mt-6">
+                            <h4 class="text-xl font-bold text-white border-b border-gray-700/50 pb-2 mb-3">Championship Final</h4>
+                            <div class="p-4 rounded-lg border-2 border-amber-500">
+                                ${final ? getMatchupHtml(final) : '<p class="text-gray-500">Matchup data incomplete.</p>'}
+                            </div>
+                        </div>
+                        <div class="mt-6 text-gray-400 text-sm">
+                            <p>Note: Playoff W-L shown in All-Time Stats only counts wins on the Championship Path (excluding consolation/3rd place games).</p>
+                        </div>
+                    `;
+                    
+                } else {
+                    // --- Standard Top 4 Rank View (Default for most years) ---
+                    const champion = getTeam(year, 1);
+                    const runnerUp = getTeam(year, 2);
+                    const thirdPlace = getTeam(year, 3);
+                    const fourthPlace = getTeam(year, 4);
+
+                    const podiumData = [
+                        { rank: 'Champion', icon: CHAMPION_ICON, team: champion, color: 'text-accent-gold' },
+                        { rank: 'Runner-Up', icon: RUNNER_UP_ICON, team: runnerUp, color: 'text-silver' },
+                        { rank: '3rd Place', icon: THIRD_PLACE_ICON, team: thirdPlace, color: 'text-bronze' },
+                        { rank: '4th Place', icon: '', team: fourthPlace, color: 'text-gray-300' },
+                    ];
+
+                    contentHtml = `
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+                            ${podiumData.map(p => `
+                                <div class="p-3 bg-gray-800 rounded border-l-4 ${p.rank === 'Champion' ? 'border-amber-500' : p.rank === 'Runner-Up' ? 'border-silver' : p.rank === '3rd Place' ? 'border-bronze' : 'border-gray-500'}">
+                                    <p class="text-sm font-bold ${p.color} flex items-center">${p.icon} ${p.rank}</p>
+                                    <p class="text-base font-semibold cursor-pointer text-amber-300 hover:underline" onclick="window.setActiveTab('owner-profile', '${p.team?.owner}')">${p.team?.owner || 'N/A'}</p>
+                                    <p class="text-xs text-gray-500">${p.team?.team || 'N/A'}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="p-6 bg-dark-primary rounded-xl shadow-2xl border-t-8 border-amber-500 transition-transform duration-300 hover:scale-[1.01]">
+                        <h3 class="text-4xl font-black text-amber-500 mb-4">${year} Playoff History</h3>
+                        ${contentHtml}
+                    </div>
+                `;
+            }).join('');
+
+
+            container.innerHTML = `
+                <h2 class="text-3xl font-bold mb-6 text-yellow-400">Year-by-Year Playoff History</h2>
+                <p class="text-gray-400 mb-8">Detailed results of the championship bracket. Matchups are shown where data is available.</p>
+                <div class="space-y-8">
+                    ${playoffCardsHtml}
+                </div>
+            `;
+        }
+        // --- END RENDER FUNCTION ---
+        
+        function renderAllTimeRecords() {
+            const container = document.getElementById('content-area');
+            
+            // Get current sort state
+            const sortKey = currentSortKey;
+            const sortDir = currentSortDir;
+
+            // Apply sorting
+            const sortedOwners = sortData(leagueData.owners, sortKey, sortDir);
+            
+            container.innerHTML = `
+                <h2 class="text-3xl font-bold mb-6 text-yellow-400">All-Time Owner Career Totals</h2>
+                
+                <div class="overflow-x-auto bg-dark-primary rounded-lg border border-gray-700/50">
+                    <table class="min-w-full text-xs sm:text-sm text-left text-white">
+                        <thead class="text-2xs sm:text-xs uppercase bg-gray-800 text-accent-gold border-b border-gray-700">
+                            <tr>
+                                ${generateHeader('name', 'Owner')}
+                                ${generateHeader('totalSeasons', 'Seasons')}
+                                ${generateHeader('wlt', 'W-L-T')}
+                                ${generateHeader('games', 'Games Played')}
+                                ${generateHeader('winPct', 'Win %')}
+                                ${generateHeader('totalPF', 'Total PF')}
+                                ${generateHeader('avgPF', 'Avg PF/Season')}
+                                ${generateHeader('champs', 'Champs', '🏆')}
+                                ${generateHeader('s2', '2nd', '🥈')}
+                                ${generateHeader('s3', '3rd', '🥉')}
+                                ${generateHeader('s4', '4th')}
+                                <th scope="col" class="px-3 sm:px-6 py-3 cursor-pointer hover:text-white transition-colors duration-150" title="Playoff Seed Wins" onclick="window.handleSort('psw')">PSW${currentSortKey === 'psw' ? (currentSortDir === 'asc' ? ' ▲' : ' ▼') : ''}</th>
+                                <th scope="col" class="px-3 sm:px-6 py-3 cursor-pointer hover:text-white transition-colors duration-150" title="First-Round Byes Earned" onclick="window.handleSort('byes')">Byes${currentSortKey === 'byes' ? (currentSortDir === 'asc' ? ' ▲' : ' ▼') : ''}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${sortedOwners.map(owner => `
+                                <tr class="border-b border-gray-700 hover:bg-gray-700/50">
+                                    <td class="px-3 sm:px-6 py-3 font-medium whitespace-nowrap cursor-pointer text-amber-300 hover:underline" onclick="window.setActiveTab('owner-profile', '${owner.name}')">${owner.name}</td>
+                                    <td class="px-3 sm:px-6 py-3">${owner.totalSeasons}</td>
+                                    <td class="px-3 sm:px-6 py-3">${owner.wlt}</td>
+                                    <td class="px-3 sm:px-6 py-3">${owner.games}</td>
+                                    <td class="px-3 sm:px-6 py-3 text-green-400">${formatNumber(owner.winPct * 100)}%</td>
+                                    <td class="px-3 sm:px-6 py-3">${formatNumber(owner.totalPF)}</td>
+                                    <td class="px-3 sm:px-6 py-3">${formatNumber(owner.avgPF)}</td>
+                                    <td class="px-3 sm:px-6 py-3 text-amber-500">${owner.champs}</td>
+                                    <td class="px-3 sm:px-6 py-3">${owner.s2}</td>
+                                    <td class="px-3 sm:px-6 py-3">${owner.s3}</td>
+                                    <td class="px-3 sm:px-6 py-3">${owner.s4}</td>
+                                    <td class="px-3 sm:px-6 py-3">${owner.psw}</td>
+                                    <td class="px-3 sm:px-6 py-3">${owner.byes}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function generateHeader(key, title, icon = '') {
+            const arrow = currentSortKey === key ? (currentSortDir === 'asc' ? ' ▲' : ' ▼') : '';
+            // Only make it clickable/sortable if it's not the 'name' column
+            const isSortable = key !== 'name'; 
+            const sortAttribute = isSortable ? `onclick="window.handleSort('${key}')"` : '';
+            const cursorClass = isSortable ? 'cursor-pointer hover:text-white' : 'cursor-default';
+
+            // Add titles to sortable headers that aren't self-explanatory
+            let titleAttr = '';
+            if (key === 'champs') titleAttr = 'title="Total Championships Won"';
+            else if (key === 's2') titleAttr = 'title="Total 2nd Place Finishes"';
+            else if (key === 's3') titleAttr = 'title="Total 3rd Place Finishes"';
+            else if (key === 's4') titleAttr = 'title="Total 4th Place Finishes"';
+            else if (key === 'wlt') titleAttr = 'title="Sort by Wins, then fewest Losses"';
+            else if (key === 'winPct') titleAttr = 'title="Win Percentage"';
+
+
+            return `<th scope="col" class="px-3 sm:px-6 py-3 transition-colors duration-150 ${cursorClass}" ${sortAttribute} ${titleAttr}>
+                        ${title}${icon} ${arrow}
+                    </th>`;
+        }
+
+        function renderRecordBook() {
+            const container = document.getElementById('content-area');
+            
+            // Consolidated All-Time Records (Only Highest/Most)
+            const leagueRecords = [
+                // --- WINS & STREAKS ---
+                { category: "WINS & STREAKS", title: "BEST SEASON RECORD (W-L)", value: "13-1-0", owner: "Fozzy", team: "Foz is THE Threat", year: 2015, color: "green" },
+                { category: "WINS & STREAKS", title: "LONGEST WIN STREAK (SEASON)", value: "9 WINS", owner: "Serg", team: "Epic Bail", year: 2015, color: "green" },
+                { category: "WINS & STREAKS", title: "WORST SEASON RECORD (W-L)", value: "0-14-0", owner: "Javi", team: "JAV YOU SEEN ME?", year: 2016, color: "red" },
+                { category: "WINS & STREAKS", title: "LONGEST LOSING STREAK (SEASON)", value: "14 LOSSES", owner: "Javi", team: "JAV YOU SEEN ME?", year: 2016, color: "red" },
+
+                // --- TEAM POINTS ---
+                { category: "TEAM POINTS", title: "HIGHEST SINGLE WEEK SCORE", value: formatNumber(265.29), owner: "Serg", team: "Dont Want Your Life", year: 2014, color: "green" },
+                { category: "TEAM POINTS", title: "HIGHEST SINGLE SEASON PF", value: formatNumber(2506.20), owner: "Fozzy", team: "Foz is THE Threat", year: 2015, color: "green" },
+
+                // --- OFFENSIVE POINTS ---
+                { category: "OFFENSIVE POINTS", title: "HIGHEST SINGLE WEEK OFFENSIVE SCORE", value: formatNumber(255.29), owner: "Serg", team: "Dont Want Your Life", year: 2014, color: "green" },
+                { category: "OFFENSIVE POINTS", title: "HIGHEST SINGLE SEASON OFFENSIVE PF", value: formatNumber(2475), owner: "Fozzy", team: "Foz is THE Threat", year: 2015, color: "green" },
+
+                // --- MARGIN OF VICTORY ---
+                { category: "MARGIN OF VICTORY", title: "LARGEST SINGLE WEEK MARGIN", value: formatNumber(146.90) + " PTS", owner: "Vu", team: "Purple Pain", year: 2021, color: "green" },
+                { category: "MARGIN OF VICTORY", title: "LARGEST AVERAGE MARGIN (SEASON)", value: formatNumber(58.77), owner: "Fozzy", team: "Foz is THE Threat", year: 2015, color: "green" },
+                { category: "MARGIN OF VICTORY", title: "SMALLEST SINGLE WEEK MARGIN", value: formatNumber(0.07) + " PTS", owner: "Dylan vs. Erica", team: "Ciara'sHusband'sSon vs. Garbage Woman", year: 2019, color: "red" },
+                { category: "MARGIN OF VICTORY", title: "SMALLEST AVERAGE MARGIN (SEASON)", value: formatNumber(4.85), owner: "Jeff", team: "'95 Chicago Bulls", year: 2014, color: "red" },
+
+                // --- STRENGTH OF SCHEDULE (S.O.S) ---
+                { category: "STRENGTH OF SCHEDULE (S.O.S)", title: "HARDEST S.O.S. (SEASON AVG)", value: formatNumber(169.03), owner: "Gabe", team: "Don't fuckin look at me", year: 2024, color: "red" },
+                { category: "STRENGTH OF SCHEDULE (S.O.S)", title: "EASIEST S.O.S. (SEASON AVG)", value: formatNumber(115.65), owner: "Erica", team: "Garbage Woman", year: 2017, color: "green" },
+
+                // --- DEFENSIVE POINTS ---
+                { category: "DEFENSIVE POINTS", title: "HIGHEST SINGLE WEEK DEFENSIVE SCORE", value: formatNumber(47.01), owner: "Josh", team: "Uncle Rico's Team", year: 2019, color: "green" },
+                { category: "DEFENSIVE POINTS", title: "HIGHEST SINGLE SEASON DEFENSIVE PF", value: formatNumber(317), owner: "Josh", team: "Uncle Rico's Team", year: 2019, color: "green" },
+
+                // --- KICKING POINTS ---
+                { category: "KICKING POINTS", title: "HIGHEST SINGLE WEEK KICKING SCORE", value: formatNumber(27), owner: "Fozzy", team: "Bottles Kombat", year: 2017, color: "green" },
+                { category: "KICKING POINTS", title: "MOST SINGLE SEASON KICKING PF", value: formatNumber(203), owner: "Dani", team: "#1 Fan", year: 2024, color: "green" },
+
+                // --- POINTS FROM DRAFT PLAYERS ---
+                { category: "POINTS FROM DRAFT PLAYERS", title: "HIGHEST SINGLE WEEK DRAFT POINTS", value: formatNumber(246.99), owner: "Serg", team: "Dont Want Your Life", year: 2014, color: "green" },
+                { category: "POINTS FROM DRAFT PLAYERS", title: "HIGHEST SINGLE SEASON DRAFT PF", value: formatNumber(2502), owner: "Tom", team: "Back to Having Nothing", year: 2023, color: "green" },
+
+                // --- POST-DRAFT ACQUISITIONS ---
+                { category: "POST-DRAFT ACQUISITIONS", title: "HIGHEST SINGLE WEEK ACQUISITION POINTS", value: formatNumber(182.04), owner: "Dylan", team: "River's Bolo Tie", year: 2016, color: "green" },
+                { category: "POST-DRAFT ACQUISITIONS", title: "HIGHEST SINGLE SEASON ACQUISITION PF", value: formatNumber(1504), owner: "Devon", team: "Smooth Apple Pie", year: 2016, color: "green" },
+
+                // --- TOUCHDOWNS ---
+                { category: "TOUCHDOWNS", title: "MOST SINGLE WEEK TOUCHDOWNS", value: formatNumber(14), owner: "Tony", team: "2020 WILL BE BETTER", year: 2019, color: "green" },
+                { category: "TOUCHDOWNS", title: "MOST SINGLE SEASON TOUCHDOWNS", value: formatNumber(114), owner: "Dal", team: "Enter the Stallion", year: 2024, color: "green" },
+
+                // --- PASSING YARDS ---
+                { category: "PASSING YARDS", title: "MOST SINGLE WEEK PASSING YARDS", value: formatNumber(525), owner: "Tony", team: "Korkland Coupons", year: 2021, color: "green" },
+                { category: "PASSING YARDS", title: "MOST SINGLE SEASON PASSING YARDS", value: formatNumber(5307), owner: "Mark", team: "The Johnny Utah's", year: 2019, color: "green" },
+
+                // --- RUSHING YARDS ---
+                { category: "RUSHING YARDS", title: "MOST SINGLE WEEK RUSHING YARDS", value: formatNumber(493), owner: "Tyler", team: "Mr. Unliiimiiited", year: 2024, color: "green" },
+                { category: "RUSHING YARDS", title: "MOST SINGLE SEASON RUSHING YARDS", value: formatNumber(4606), owner: "Gabe", team: "Don't fuckin look at me", year: 2024, color: "green" },
+
+                // --- RECEIVING YARDS ---
+                { category: "RECEIVING YARDS", title: "MOST SINGLE WEEK RECEIVING YARDS", value: formatNumber(719), owner: "Fozzy", team: "Foz is THE Threat", year: 2015, color: "green" },
+                { category: "RECEIVING YARDS", title: "MOST SINGLE SEASON RECEIVING YARDS", value: formatNumber(6827), owner: "Tom", team: "Back to Having Nothing", year: 2023, color: "green" },
+
+                // --- FIELD GOALS ---
+                { category: "FIELD GOALS", title: "MOST SINGLE WEEK FIELD GOALS", value: formatNumber(7), owner: "Fozzy", team: "Bottles Kombat", year: 2017, color: "green" },
+                { category: "FIELD GOALS", title: "MOST SINGLE SEASON FIELD GOALS", value: formatNumber(40), owner: "Fozzy", team: "Bottles Kombat", year: 2017, color: "green" },
+            ];
+
+            let html = `<h2 class="text-3xl font-bold mb-6 text-yellow-400">Garbage League Record Book</h2>`;
+            let currentCategory = '';
+
+            leagueRecords.forEach(record => {
+                if (record.category !== currentCategory) {
+                    html += `<h3 class="text-2xl font-semibold text-accent-green mt-8 mb-4 border-b border-gray-700 pb-2">${record.category}</h3>`;
+                    currentCategory = record.category;
+                }
+                
+                const ownerInfo = `${record.owner} ${record.team ? `(${record.team})` : ''}`;
+                
+                html += `
+                    <div class="p-4 mb-3 bg-dark-primary rounded-lg shadow-md border-l-4 ${record.color === 'green' ? 'border-record-green' : 'border-record-red'}">
+                        <p class="text-lg font-medium text-white">${record.title}</p>
+                        <p class="text-3xl font-extrabold mt-1">${record.value}</p>
+                        <p class="text-sm text-gray-400 mt-1">Achieved by: <span class="cursor-pointer hover:underline" onclick="window.setActiveTab('owner-profile', '${record.owner.split(' ')[0]}')">${ownerInfo}</span> in ${record.year}</p>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        // --- NEW RENDER FUNCTION: OWNER PROFILE ---
+        function renderOwnerProfile(ownerName) {
+            const owner = getOwnerStats(ownerName);
+            if (!owner) {
+                document.getElementById('content-area').innerHTML = `<p class="text-red-400 text-center text-xl mt-12">Owner "${ownerName}" not found.</p>`;
+                return;
+            }
+
+            const teamHistory = leagueData.ownerTeamHistory[ownerName] || {};
+            const years = Object.keys(teamHistory).map(Number).sort((a, b) => b - a);
+
+            const container = document.getElementById('content-area');
+            container.innerHTML = `
+                <div class="p-6 bg-dark-primary rounded-lg shadow-xl border border-amber-500/50 mb-8">
+                    <h2 class="text-4xl font-extrabold text-amber-500 mb-1">${owner.name}'s Career Profile</h2>
+                    <p class="text-lg text-gray-400">A look back at ${owner.totalSeasons} seasons in the Garbage League.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <!-- Career Summary Card -->
+                    <div class="p-4 bg-gray-900 rounded-lg border border-gray-700/50 shadow-lg col-span-1 md:col-span-2">
+                        <h3 class="text-2xl font-semibold text-white mb-3 border-b border-gray-700 pb-2">Career Totals</h3>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                            <div class="flex flex-col">
+                                <span class="text-3xl font-bold ${owner.champs > 0 ? 'text-green-400' : 'text-white'}">${owner.champs}</span>
+                                <span class="text-xs uppercase text-gray-400">Championships ${CHAMPION_ICON}</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-3xl font-bold text-white">${owner.totalSeasons}</span>
+                                <span class="text-xs uppercase text-gray-400">Total Seasons</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-3xl font-bold text-white">${owner.wlt}</span>
+                                <span class="text-xs uppercase text-gray-400">W-L-T Record</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-3xl font-bold text-green-400">${formatNumber(owner.winPct * 100)}%</span>
+                                <span class="text-xs uppercase text-gray-400">Win Percentage</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-3xl font-bold text-white">${formatNumber(owner.totalPF, 0)}</span>
+                                <span class="text-xs uppercase text-gray-400">Total PF Scored</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-3xl font-bold text-white">${formatNumber(owner.avgPF)}</span>
+                                <span class="text-xs uppercase text-gray-400">Avg PF/Season</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-3xl font-bold text-white">${owner.psw}</span>
+                                <span class="text-xs uppercase text-gray-400" title="Playoff Seed Wins">Playoff Wins</span>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-3xl font-bold text-white">${owner.byes}</span>
+                                <span class="text-xs uppercase text-gray-400" title="First-Round Byes Earned">First-Round Byes</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Awards/Titles Card -->
+                    <div class="p-4 bg-gray-900 rounded-lg border border-gray-700/50 shadow-lg">
+                        <h3 class="text-2xl font-semibold text-white mb-3 border-b border-gray-700 pb-2">Podium Finishes</h3>
+                        <div class="space-y-2">
+                            <p class="flex justify-between items-center text-lg"><span class="font-semibold text-green-400">${owner.champs}</span> <span class="text-gray-400">Championships</span> ${CHAMPION_ICON}</p>
+                            <p class="flex justify-between items-center text-lg"><span class="font-semibold text-white">${owner.s2}</span> <span class="text-gray-400">2nd Place</span> ${RUNNER_UP_ICON}</p>
+                            <p class="flex justify-between items-center text-lg"><span class="font-semibold text-white">${owner.s3}</span> <span class="text-gray-400">3rd Place</span> ${THIRD_PLACE_ICON}</p>
+                            <p class="flex justify-between items-center text-lg"><span class="font-semibold text-white">${owner.s4}</span> <span class="text-gray-400">4th Place</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Team History Table -->
+                <h3 class="text-2xl font-semibold text-white mb-4 border-b border-gray-700 pb-2">Team Names by Year</h3>
+                <div class="bg-dark-primary rounded-lg border border-gray-700/50 overflow-hidden">
+                    <table class="min-w-full text-sm text-left text-white">
+                        <thead class="text-xs uppercase bg-gray-800 text-accent-gold">
+                            <tr>
+                                <th scope="col" class="px-6 py-3">Year</th>
+                                <th scope="col" class="px-6 py-3">Team Name</th>
+                                <th scope="col" class="px-6 py-3">Result</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${years.map(year => {
+                                const teamName = teamHistory[year];
+                                const champion = leagueData.champions.find(c => c.year === year && c.owner === ownerName);
+                                const standings = leagueData.seasonStandings[year]?.find(s => s.owner === ownerName);
+
+                                let resultText = '—';
+                                if (champion) {
+                                    resultText = `${CHAMPION_ICON} Champion`;
+                                } else if (standings) {
+                                    if (standings.rank === 2) resultText = `${RUNNER_UP_ICON} 2nd Place`;
+                                    else if (standings.rank === 3) resultText = `${THIRD_PLACE_ICON} 3rd Place`;
+                                    else resultText = `Finished #${standings.rank}`;
+                                }
+
+                                return `
+                                    <tr class="border-b border-gray-700 hover:bg-gray-700/50">
+                                        <td class="px-6 py-3 font-medium">${year}</td>
+                                        <td class="px-6 py-3">${teamName}</td>
+                                        <td class="px-6 py-3 text-green-400">${resultText}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+        // --- END NEW RENDER FUNCTION ---
+        
+        // --- DYNAMIC HEADER LOGIC ---
+        function handleScroll() {
+            const header = document.getElementById('main-header');
+            const title = document.getElementById('header-title');
+            const subtitle = document.getElementById('header-subtitle');
+            const banner = document.getElementById('champion-banner'); // Ensure this element is targeted
+            
+            // Define scroll threshold
+            const isScrolled = window.scrollY > 80;
+
+            // Toggle header padding (py-4 to py-2 equivalent)
+            header.classList.toggle('py-4', !isScrolled);
+            header.classList.toggle('py-2', isScrolled);
+            
+            // Toggle title size (shrink from 5xl/4xl to 3xl on scroll)
+            title.classList.toggle('sm:text-5xl', !isScrolled);
+            title.classList.toggle('text-4xl', !isScrolled);
+            title.classList.toggle('sm:text-3xl', isScrolled);
+            title.classList.toggle('text-3xl', isScrolled);
+
+
+            // Toggle visibility of secondary elements
+            if (subtitle) subtitle.classList.toggle('hidden-scroll', isScrolled);
+            if (banner) banner.classList.toggle('hidden-scroll', isScrolled); // Ensure banner shrinks
+        }
+
+        // Attach scroll listener
+        window.addEventListener('scroll', handleScroll);
+
+
+        // --- NAVIGATION AND INITIALIZATION ---
+        const tabContents = {
+            'seasonal-standings': renderSeasonBreakdown,
+            'championship-roll-call': renderChampionshipRollCall,
+            'all-time-records': renderAllTimeRecords,
+            'record-book': renderRecordBook,
+            'owner-profile': renderOwnerProfile, 
+            'playoff-history': renderPlayoffHistory, // ADDED
+        };
+        let activeTab = 'seasonal-standings';
+        let activeOwner = null; // New state for holding the current profile owner
+
+        function setActiveTab(tabId, param = null) {
+            // Hide all nav buttons by default when entering a sub-view (like profile)
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('border-b-4', 'border-amber-500', 'text-white');
+                button.classList.add('text-gray-400', 'hover:text-white');
+            });
+            
+            // Highlight the corresponding tab button if it exists
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.add('border-b-4', 'border-amber-500', 'text-white');
+                activeBtn.classList.remove('text-gray-400');
+            }
+
+            activeTab = tabId;
+            activeOwner = param;
+            
+            // Set the "Back" button display state
+            const backBtn = document.getElementById('back-to-stats');
+            if (backBtn) {
+                backBtn.classList.toggle('hidden', tabId !== 'owner-profile');
+            }
+
+            const renderer = tabContents[tabId];
+            if (renderer) {
+                // For owner-profile, pass the owner name (param)
+                renderer(param);
+            }
+        }
+
+        window.onload = () => {
+            const app = document.getElementById('app');
+            const defendingChampion = getDefendingChampion(); // RESTORED
+            
+            app.innerHTML = `
+                <header id="main-header" class="header-main bg-dark-primary shadow-2xl sticky top-0 z-10 border-b border-amber-500/50 py-4">
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div class="flex items-center justify-between transition-all duration-300">
+                            <div>
+                                <h1 id="header-title" class="text-4xl sm:text-5xl font-extrabold text-white title-glow">Garbage League</h1>
+                                <p id="header-subtitle" class="text-lg text-gray-400 mt-1 header-shrink-element">Historical Stats & Records (2014 - 2024)</p>
+                            </div>
+                            <button id="back-to-stats" class="hidden px-4 py-2 bg-gray-700 text-white text-sm font-medium rounded-full hover:bg-gray-600 transition-colors" onclick="setActiveTab('all-time-records')">
+                                ← Back to All-Time Stats
+                            </button>
+                        </div>
+                        
+                        ${defendingChampion ? `
+                            <div id="champion-banner" class="mt-3 p-3 champion-banner rounded-md border flex items-center justify-between header-shrink-element">
+                                <p class="text-lg font-semibold text-white">
+                                    Reigning Champion: <span class="text-accent-green font-extrabold cursor-pointer hover:underline" onclick="window.setActiveTab('owner-profile', '${defendingChampion.owner}')">${defendingChampion.owner} (${defendingChampion.team})</span>
+                                </p>
+                                <span class="text-3xl">${CHAMPION_ICON}</span>
+                            </div>
+                        ` : ''} <!-- RESTORED -->
+
+                        <nav class="mt-4 flex flex-wrap space-x-2 sm:space-x-4 border-t border-gray-700/50 pt-3">
+                            <button id="btn-seasonal-standings" class="tab-button px-3 py-2 text-sm font-medium rounded-t-md" onclick="setActiveTab('seasonal-standings')">Season Standings</button>
+                            <button id="btn-playoff-history" class="tab-button px-3 py-2 text-sm font-medium rounded-t-md" onclick="setActiveTab('playoff-history')">Playoff History</button>
+                            <button id="btn-championship-roll-call" class="tab-button px-3 py-2 text-sm font-medium rounded-t-md" onclick="setActiveTab('championship-roll-call')">Championship Roll Call</button>
+                            <button id="btn-all-time-records" class="tab-button px-3 py-2 text-sm font-medium rounded-t-md" onclick="setActiveTab('all-time-records')">All-Time Stats</button>
+                            <button id="btn-record-book" class="tab-button px-3 py-2 text-sm font-medium rounded-t-md" onclick="setActiveTab('record-book')">Record Book</button>
+                        </nav>
+                    </div>
+                </header>
+                <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                    <div id="content-area" data-sort-key="${currentSortKey}" data-sort-dir="${currentSortDir}">
+                        <!-- Content will be rendered here -->
+                    </div>
+                </main>
+            `;
+            setActiveTab(activeTab);
+            handleScroll(); // Initial call to set header state immediately
+        };
+    </script>
+    <div id="app"></div>
+</body>
+</html>
+
